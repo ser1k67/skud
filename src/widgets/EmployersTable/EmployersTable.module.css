@@ -45,7 +45,7 @@
     box-shadow 0.18s ease;
 
   &:hover {
-    background-color: #303032;
+    /* background-color: #303032; */
     /* border-color: rgba(255, 255, 255, 0.08); */
   }
 }
@@ -139,12 +139,12 @@
 
 .cardActive {
   background-color: #3c3c42;
-  border-color: rgba(255, 255, 255, 0.07);
+  /* border-color: rgba(255, 255, 255, 0.07); */
   box-shadow: inset 3px 0 0 #7cae70;
 
   &:hover {
-    background-color: #363644;
-    border-color: rgba(255, 255, 255, 0.1);
+    background-color: #3a3a3f;
+    /* border-color: rgba(255, 255, 255, 0.1); */
   }
 }
 
