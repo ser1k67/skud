@@ -1,13 +1,15 @@
-import { Outlet } from "react-router-dom";
 import styles from "./MainLayout.module.css"
-import { AsideMenu } from "../../../widgets/AsideMenu/AsideMenu";
+import { Header } from "../../../widgets/Header/Header";
+import { EmployersTable } from "../../../widgets/EmployersTable/EmployersTable";
 
 export function MainLayout() {
   return(
     <div className={styles.layout}>
-      <AsideMenu/>
+      <header className={styles.header}>
+        <Header/>
+      </header>
       <main className={styles.content}>
-        <Outlet/>
+        <EmployersTable/>
       </main>
     </div>
   )

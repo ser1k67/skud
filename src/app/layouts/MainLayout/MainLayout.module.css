@@ -1,11 +1,19 @@
 .layout {
   display: flex;
-  min-height: 100vh;
-  background-color: #302E48;
+  flex-direction: column;          /* Ставит шапку сверху, а контент — под ней */
+  min-height: 100vh;               /* Растягивает каркас минимум на всю высоту экрана */
+  background-color: var(--bg-page);
+  font-family: var(--font-sans);
+}
+
+.header {
+  flex-shrink: 0;                  /* Шапка не сжимается по высоте при нехватке места */
+  position: sticky;                /* Шапка остаётся сверху при прокрутке таблицы */
+  top: 0;
 }
 
 .content {
-  flex: 1;
-  padding: 10px;
-  background-color: black;
+  flex: 1;                         /* Забирает всю оставшуюся высоту под шапкой */
+  min-width: 0;                    /* Не даёт широкой таблице ломать ширину контейнера */
+  padding: 24px;
 }

@@ -1,0 +1,73 @@
+.layout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 72px;                /* Чуть выше под более крупные кнопки */
+  padding: 14px 28px;
+  background-color: #242236;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-sans);
+}
+
+.btnlayout {
+  display: flex;
+  align-items: center;
+  gap: 14px;                       /* Чуть больше воздуха между кнопками смены */
+}
+
+/* Целевые кнопки — крупнее, но без перебора */
+.openshift,
+.closeshift,
+.employersListBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;                /* Комфортная крупная цель для клика */
+  padding: 11px 22px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.openshift:active,
+.closeshift:active,
+.employersListBtn:active {
+  transform: scale(0.98);          /* Лёгкий тактильный отклик при нажатии */
+}
+
+/* «Начать смену» — главный акцент */
+.openshift {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.openshift:hover {
+  background-color: #1d4ed8;
+}
+
+/* «Закончить смену» — заметная, но спокойнее основной */
+.closeshift {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.closeshift:hover {
+  background-color: rgba(255, 255, 255, 0.13);
+}
+
+/* «Сотрудники» справа */
+.employersListBtn {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.employersListBtn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
