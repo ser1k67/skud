@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;          /* Ставит шапку сверху, а контент — под ней */
   min-height: 100vh;               /* Растягивает каркас минимум на всю высоту экрана */
-  background-color: var(--bg-page);
+  background-color: #38383b;
   font-family: var(--font-sans);
 }
 

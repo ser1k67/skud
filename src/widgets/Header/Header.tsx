@@ -13,6 +13,7 @@ export function Header() {
         <div className={styles.closeshift}>Закончить смену</div>
       </div>
       <div className={styles.btnlayout}>
+        <div className={styles.employersListBtn}>История смен</div>
         <div className={styles.employersListBtn}>Сотрудники</div>
       </div>
     </div>
