@@ -1,22 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { useToast } from "../../../shared/Toaster/ui/Toaster";
 import { api } from "../../../shared/api/api";
-import { useEffect } from "react";
 import { EmployerDTO } from "../model/types";
 
-export function useEmployersGet() {
-  const toast = useToast()
+export function useEmployersGet(options?: { enabled?: boolean }) {
   const query = useQuery<EmployerDTO>({
     queryKey: ["employers"],
     queryFn: async () => (await api.get<EmployerDTO>("/table/employees")).data,
+    enabled: options?.enabled ?? true,
+    staleTime: 60_000,
+    retry: 1,
   })
-  useEffect(() => {
-    console.log("isError:", query.isError);
-    if (query.isError) {
-      toast.error("Не удалось загрузить сотрудников")
-      console.log("toaster activated")
-    } 
-  }, [query.isError])
   
   return query
 }

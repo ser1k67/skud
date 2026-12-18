@@ -1,8 +1,21 @@
+import { useEffect, useRef } from "react";
+import { useToast } from "../../../shared/Toaster/ui/Toaster";
 import { useEmployersGet } from "../api/Employers";
 import styles from "./EmployersTable.module.css";
 
 export function EmployersTable() {
-  const { data, isLoading } = useEmployersGet();
+  const toast = useToast();
+  const { data, isLoading, isError, errorUpdatedAt } = useEmployersGet();
+  const lastErrorAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!isError || !errorUpdatedAt) return;
+    if (lastErrorAtRef.current === errorUpdatedAt) return;
+    lastErrorAtRef.current = errorUpdatedAt;
+    toast.error("Не удалось загрузить сотрудников");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isError, errorUpdatedAt]);
+
   const employees = data?.employers ?? [];
 
   if (isLoading) {
@@ -11,7 +24,9 @@ export function EmployersTable() {
 
   const activeCount = employees.filter((e) => e.isShiftOpen).length;
 
-  const sortedEmployees = [...employees].sort((a, b) => Number(b.isShiftOpen) - Number(a.isShiftOpen));
+  const sortedEmployees = [...employees].sort(
+    (a, b) => Number(b.isShiftOpen) - Number(a.isShiftOpen)
+  );
 
   return (
     <section className={styles.board}>
@@ -37,21 +52,9 @@ export function EmployersTable() {
                 <td>
                   <div className={styles.personCell}>
                     <span className={styles.avatarFallback}>
-                      {emp.firstName[0]}
-                      {emp.lastName[0]}
+                      {emp.firstName?.[0] ?? ""}
+                      {emp.lastName?.[0] ?? ""}
                     </span>
-                    {/* {emp.photoUrl ? (
-                      <img
-                        src={emp.photoUrl}
-                        alt={`${emp.firstName} ${emp.lastName}`}
-                        className={styles.avatar}
-                      />
-                    ) : (
-                      <span className={styles.avatarFallback}>
-                        {emp.firstName[0]}
-                        {emp.lastName[0]}
-                      </span>
-                    )} */}
                     <span className={styles.name}>
                       {emp.firstName} {emp.lastName}
                     </span>
