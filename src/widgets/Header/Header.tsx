@@ -8,6 +8,7 @@ import { AddEmployeeModal } from "../../features/employerAdd/ui/AddEmployeeModal
 import { EditEmployeeModal } from "../../features/employerRedact/ui/EditEmployeeModal";
 import { DeleteEmployeeModal } from "../../features/employerDelete/ui/DeleteEmployeeModal";
 import { ImportEmployeesModal } from "../../features/employeesImport/ui/ImportEmployeesModal";
+import { ShiftHistoryModal } from "../../features/employeesHistory/ui/ShiftHistoryModal";
 
 type ShiftAction = "open" | "close" | null;
 type OpenMenu = "shift" | "employees" | null;
@@ -30,6 +31,7 @@ export function Header() {
   const [shiftAction, setShiftAction] = useState<ShiftAction>(null);
   const [addEmployeeModal, setAddEmployeeModal] = useState(false);
   const [importExcelModal, setImportExcelModal] = useState(false);
+  const [shiftHistoryModal, setShiftHistoryModal] = useState(false);
   const [editEmployeeModal, setEditEmployeeModal] = useState(false);
   const [deleteEmployeeModal, setDeleteEmployeeModal] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -173,6 +175,7 @@ export function Header() {
                 onClick={() => {
                   clearHoverTimer();
                   setOpenMenu(null);
+                  setShiftHistoryModal(true);
                 }}
               >
                 История смен
@@ -254,6 +257,11 @@ export function Header() {
       <AddEmployeeModal
         isOpen={addEmployeeModal}
         onClose={() => setAddEmployeeModal(false)}
+      />
+
+      <ShiftHistoryModal
+        isOpen={shiftHistoryModal}
+        onClose={() => setShiftHistoryModal(false)}
       />
 
       <ImportEmployeesModal
