@@ -30,11 +30,9 @@ export function EmployersTable() {
     return <div>Загрузка сотрудников...</div>;
   }
 
-  const activeCount = employees.filter((e) => e.is_active).length;
+  const activeCount = employees.filter((e) => e.on_shift).length;
 
-  const sortedEmployees = [...employees].sort(
-    (a, b) => Number(b.is_active) - Number(a.is_active)
-  );
+  const sortedEmployees = [...employees].sort((a, b) => Number(b.on_shift) - Number(a.on_shift));
 
   return (
     <section className={styles.board}>
