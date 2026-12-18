@@ -3,8 +3,8 @@ import styles from "./Header.module.css";
 import {
   CameraStreamModal,
   useCameraStream,
-  AddEmployeeModal,
 } from "../../features/camera-stream";
+import { AddEmployeeModal } from "../../features/employerAdd/ui/AddEmployeeModal";
 
 type ShiftAction = "open" | "close" | null;
 type OpenMenu = "shift" | "employees" | null;
@@ -12,8 +12,7 @@ type OpenMenu = "shift" | "employees" | null;
 const CAMERA_WIDTH = 640;
 const CAMERA_HEIGHT = 480;
 
-const WS_BASE_URL =
-  import.meta.env.VITE_WS_SHIFT_URL ?? "ws://127.0.0.1:8080/api/ws/shift";
+const WS_BASE_URL = import.meta.env.VITE_WS_SHIFT_URL ?? "ws://127.0.0.1:8080/api/ws/shift";
 
 function buildShiftSocketUrl(action: ShiftAction): string {
   const url = new URL(WS_BASE_URL);

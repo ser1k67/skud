@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import styles from "./AddEmployeeModal.module.css";
+import { EmployerAddDto } from "../model/typing";
+import { useEmployerAdd } from "../api/employerAdd";
+import { employerAddSchema } from "../model/schema";
 
 interface AddEmployeeModalProps {
   isOpen: boolean;
@@ -7,28 +12,37 @@ interface AddEmployeeModalProps {
   onSuccess?: () => void;
 }
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8080";
+const DEFAULT_VALUES: EmployerAddDto = {
+  FirstName: "",
+  LastName: "",
+  StaffRole: "",
+  ManagerNickname: "",
+  ManagerPassword: "",
+  PhotoBytes: null as unknown as File,
+};
 
-export function AddEmployeeModal({
-  isOpen,
-  onClose,
-  onSuccess,
-}: AddEmployeeModalProps) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [staffRole, setStaffRole] = useState("");
-  const [managerNickname, setManagerNickname] = useState("");
-  const [managerPassword, setManagerPassword] = useState("");
+export function AddEmployeeModal({ isOpen, onClose, onSuccess }: AddEmployeeModalProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const addMutation = useEmployerAdd();
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<EmployerAddDto>({
+    resolver: zodResolver(employerAddSchema),
+    defaultValues: DEFAULT_VALUES,
+  });
+
+  const photoFile = watch("PhotoBytes");
 
   useEffect(() => {
     if (!photoFile) {
@@ -42,32 +56,23 @@ export function AddEmployeeModal({
     };
   }, [photoFile]);
 
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
   if (!isOpen) return null;
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    const file = e.target.files?.[0] ?? null;
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      setErrorMsg("Выберите файл изображения");
-      return;
-    }
-    setPhotoFile(file);
-  };
+  const isSubmitting = addMutation.isPending;
 
   const resetForm = () => {
-    setFirstName("");
-    setLastName("");
-    setStaffRole("");
-    setManagerNickname("");
-    setManagerPassword("");
+    reset(DEFAULT_VALUES);
     setShowPassword(false);
-    setPhotoFile(null);
     setPreviewUrl(null);
-    setErrorMsg(null);
-    setSuccessMsg(null);
+    addMutation.reset();
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -75,68 +80,38 @@ export function AddEmployeeModal({
 
   const handleClose = () => {
     if (isSubmitting) return;
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     resetForm();
     onClose();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
-    setSuccessMsg(null);
-
-    if (
-      !firstName.trim() ||
-      !lastName.trim() ||
-      !staffRole.trim() ||
-      !managerNickname.trim() ||
-      !managerPassword.trim()
-    ) {
-      setErrorMsg("Заполните все поля сотрудника и данные менеджера");
-      return;
-    }
-
-    if (!photoFile) {
-      setErrorMsg("Загрузите фотографию сотрудника");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("first_name", firstName.trim());
-    formData.append("last_name", lastName.trim());
-    formData.append("staff_role", staffRole.trim());
-    formData.append("manager_nickname", managerNickname.trim());
-    formData.append("manager_password", managerPassword);
-    formData.append("photo", photoFile, photoFile.name);
-
-    setIsSubmitting(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/employee/add`, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        setErrorMsg(
-          data?.error || `Ошибка добавления сотрудника (${response.status})`
-        );
-        return;
-      }
-
-      setSuccessMsg(data?.status || "Сотрудник успешно добавлен");
-      onSuccess?.();
-
-      window.setTimeout(() => {
-        resetForm();
-        onClose();
-      }, 650);
-    } catch {
-      setErrorMsg("Не удалось связаться с сервером");
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setValue("PhotoBytes", file as File, { shouldValidate: true });
   };
+
+  const onSubmit = (values: EmployerAddDto) => {
+    addMutation.mutate(values, {
+      onSuccess: () => {
+        onSuccess?.();
+        closeTimerRef.current = window.setTimeout(() => {
+          resetForm();
+          onClose();
+        }, 650);
+      },
+    });
+  };
+
+  const firstError =
+    errors.FirstName?.message ||
+    errors.LastName?.message ||
+    errors.StaffRole?.message ||
+    errors.ManagerNickname?.message ||
+    errors.ManagerPassword?.message ||
+    errors.PhotoBytes?.message;
 
   return (
     <div
@@ -158,7 +133,7 @@ export function AddEmployeeModal({
           </button>
         </div>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
           <div className={styles.bodyGrid}>
             <div className={styles.fieldsCol}>
               <div className={styles.field}>
@@ -169,10 +144,9 @@ export function AddEmployeeModal({
                   id="emp-first-name"
                   type="text"
                   className={styles.input}
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
                   placeholder="Иван"
                   disabled={isSubmitting}
+                  {...register("FirstName")}
                 />
               </div>
 
@@ -184,10 +158,9 @@ export function AddEmployeeModal({
                   id="emp-last-name"
                   type="text"
                   className={styles.input}
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
                   placeholder="Иванов"
                   disabled={isSubmitting}
+                  {...register("LastName")}
                 />
               </div>
 
@@ -199,10 +172,9 @@ export function AddEmployeeModal({
                   id="emp-role"
                   type="text"
                   className={styles.input}
-                  value={staffRole}
-                  onChange={(e) => setStaffRole(e.target.value)}
                   placeholder="Оператор"
                   disabled={isSubmitting}
+                  {...register("StaffRole")}
                 />
               </div>
 
@@ -216,11 +188,10 @@ export function AddEmployeeModal({
                   id="mng-nickname"
                   type="text"
                   className={styles.input}
-                  value={managerNickname}
-                  onChange={(e) => setManagerNickname(e.target.value)}
                   placeholder="manager_login"
                   autoComplete="username"
                   disabled={isSubmitting}
+                  {...register("ManagerNickname")}
                 />
               </div>
 
@@ -233,11 +204,10 @@ export function AddEmployeeModal({
                     id="mng-password"
                     type={showPassword ? "text" : "password"}
                     className={`${styles.input} ${styles.passwordInput}`}
-                    value={managerPassword}
-                    onChange={(e) => setManagerPassword(e.target.value)}
                     placeholder="••••••••"
                     autoComplete="current-password"
                     disabled={isSubmitting}
+                    {...register("ManagerPassword")}
                   />
                   <button
                     type="button"
@@ -324,8 +294,10 @@ export function AddEmployeeModal({
             </div>
           </div>
 
-          {errorMsg && <div className={styles.errorBox}>{errorMsg}</div>}
-          {successMsg && <div className={styles.successBox}>{successMsg}</div>}
+          {firstError && <div className={styles.errorBox}>{firstError}</div>}
+          {addMutation.isSuccess && (
+            <div className={styles.successBox}>Сотрудник успешно добавлен</div>
+          )}
 
           <div className={styles.footer}>
             <button
