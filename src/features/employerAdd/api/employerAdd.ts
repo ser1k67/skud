@@ -11,17 +11,17 @@ export function useEmployerAdd() {
     mutationFn: async (dto: EmployerAddDto) => {
       const formData = new FormData();
 
-      formData.append("firstName", dto.FirstName);
-      formData.append("lastName", dto.LastName);
-      formData.append("staffRole", dto.StaffRole);
-      formData.append("adminLogin", dto.ManagerNickname);
-      formData.append("adminPassword", dto.ManagerPassword);
+      formData.append("first_name", dto.FirstName.trim());
+      formData.append("last_name", dto.LastName.trim());
+      formData.append("staff_role", dto.StaffRole.trim());
+      formData.append("manager_nickname", dto.ManagerNickname.trim());
+      formData.append("manager_password", dto.ManagerPassword.trim());
 
       if (dto.PhotoBytes) {
-        formData.append("img", dto.PhotoBytes);
+        formData.append("photo", dto.PhotoBytes);
       }
 
-      const { data } = await api.post("/employee/add", formData);
+      const { data } = await api.post("auth/employee/add", formData);
       return data;
     },
     onSuccess: () => {

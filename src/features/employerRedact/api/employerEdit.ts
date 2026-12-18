@@ -10,14 +10,14 @@ export function useEmployerEdit() {
   return useMutation({
     mutationFn: async (dto: EmployerEditDto) => {
       const formData = new FormData();
-      formData.append("FirstName", dto.FirstName.trim());
-      formData.append("LastName", dto.LastName.trim());
-      formData.append("StaffRole", dto.StaffRole.trim());
-      formData.append("ManagerNickname", dto.ManagerNickname.trim());
-      formData.append("ManagerPassword", dto.ManagerPassword);
+      formData.append("first_name", dto.FirstName.trim());
+      formData.append("last_name", dto.LastName.trim());
+      formData.append("staff_role", dto.StaffRole.trim());
+      formData.append("manager_nickname", dto.ManagerNickname.trim());
+      formData.append("manager_password", dto.ManagerPassword);
 
       if (dto.PhotoBytes instanceof File) {
-        formData.append("PhotoBytes", dto.PhotoBytes, dto.PhotoBytes.name);
+        formData.append("photo", dto.PhotoBytes, dto.PhotoBytes.name);
       }
 
       const { data } = await api.put(`/employee/edit/${dto.id}`, formData);
