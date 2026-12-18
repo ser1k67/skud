@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useToast } from "../../../shared/Toaster/ui/Toaster";
 import { useEmployersGet } from "../api/Employers";
 import styles from "./EmployersTable.module.css";
+import { formatShiftTime } from "../../../shared/utils/timeToTime";
 
 export function EmployersTable() {
   const toast = useToast();
@@ -103,7 +104,7 @@ export function EmployersTable() {
 
                 <td className={styles.timeCell}>
                   {emp.is_active && emp.created_at
-                    ? `с ${emp.created_at}`
+                    ? `с ${formatShiftTime(emp.created_at)}`
                     : "---"}
                 </td>
               </tr>
