@@ -23,7 +23,7 @@ export function EmployersTable() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isError, errorUpdatedAt]);
 
-  const employees = data?.employers ?? [];
+  const employees = data?.employees ?? [];
 
   if (isLoading) {
     return <div>Загрузка сотрудников...</div>;

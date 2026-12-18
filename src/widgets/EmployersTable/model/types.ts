@@ -5,8 +5,10 @@ export type Employer = {
   staff_role: string;
   is_active: boolean;
   created_at: string;
+  on_shift: boolean;
+  shift_started_at: string | null;
 };
 
 export type EmployerDTO = {
-  employers: Employer[];
+  employees: Employer[];
 };
