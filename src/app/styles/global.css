@@ -7,10 +7,12 @@
 }
 
 html,
-body {
+body,
+#root {
   min-height: 100%;
   font-family: var(--font-sans);
-  background-color: var(--bg-page);
+  background-color: #1b1917;
+  color: #e6e2da;
 }
 
 button,

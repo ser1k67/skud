@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import styles from "./EmployersTable.module.css";
 
 export interface ShiftEmployee {
@@ -7,10 +6,9 @@ export interface ShiftEmployee {
   lastName: string;
   staffRole: string;
   isShiftOpen: boolean;
-  shiftStartedAt?: string; // например, "08:30", если смена открыта
+  shiftStartedAt?: string;
   photoUrl?: string;
 }
-
 
 interface EmployersTableProps {
   employees?: ShiftEmployee[];
@@ -42,8 +40,6 @@ const MOCK_EMPLOYEES: ShiftEmployee[] = [
   },
 ];
 
-
-
 export function EmployersTable({ employees = MOCK_EMPLOYEES }: EmployersTableProps) {
   const activeCount = employees.filter((e) => e.isShiftOpen).length;
 
@@ -54,58 +50,63 @@ export function EmployersTable({ employees = MOCK_EMPLOYEES }: EmployersTablePro
   return (
     <section className={styles.board}>
       <div className={styles.topBar}>
-        <p className={styles.title}>
+        <h2 className={styles.title}>
           На смене: {activeCount} из {employees.length}
-        </p>
+        </h2>
       </div>
 
-      <div className={styles.list}>
-        {sortedEmployees.map((emp) => (
-          <div
-            key={emp.id}
-            className={`${styles.card} ${emp.isShiftOpen ? styles.cardActive : ""}`}
-          >
-            <div className={styles.person}>
-              {emp.photoUrl ? (
-                <img
-                  src={emp.photoUrl}
-                  alt={`${emp.firstName} ${emp.lastName}`}
-                  className={styles.avatar}
-                />
-              ) : (
-                <span className={styles.avatarFallback}>
-                  {emp.firstName[0]}
-                  {emp.lastName[0]}
-                </span>
-              )}
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th>Сотрудник</th>
+              <th>Должность</th>
+              <th>Статус</th>
+              <th className={styles.timeHeader}>Время</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedEmployees.map((emp) => (
+              <tr key={emp.id} className={styles.row}>
+                <td>
+                  <div className={styles.personCell}>
+                    {emp.photoUrl ? (
+                      <img
+                        src={emp.photoUrl}
+                        alt={`${emp.firstName} ${emp.lastName}`}
+                        className={styles.avatar}
+                      />
+                    ) : (
+                      <span className={styles.avatarFallback}>
+                        {emp.firstName[0]}
+                        {emp.lastName[0]}
+                      </span>
+                    )}
+                    <span className={styles.name}>
+                      {emp.firstName} {emp.lastName}
+                    </span>
+                  </div>
+                </td>
 
-              <div>
-                <div className={styles.name}>
-                  {emp.firstName} {emp.lastName}
-                </div>
-                <div className={styles.role}>{emp.staffRole}</div>
-              </div>
-            </div>
+                <td className={styles.roleCell}>{emp.staffRole}</td>
 
-            <div className={styles.statusBox}>
-              {emp.isShiftOpen ? (
-                <>
-                  <span className={`${styles.status} ${styles.statusOpen}`}>
-                    <span className={styles.dot} />
-                    Смена открыта
-                  </span>
-                  {emp.shiftStartedAt && (
-                    <span className={styles.time}>с {emp.shiftStartedAt}</span>
+                <td>
+                  {emp.isShiftOpen ? (
+                    <span className={styles.statusOpen}>Открыта</span>
+                  ) : (
+                    <span className={styles.statusClosed}>Не начата</span>
                   )}
-                </>
-              ) : (
-                <span className={`${styles.status} ${styles.statusClosed}`}>
-                  Смена не начата
-                </span>
-              )}
-            </div>
-          </div>
-        ))}
+                </td>
+
+                <td className={styles.timeCell}>
+                  {emp.isShiftOpen && emp.shiftStartedAt
+                    ? `с ${emp.shiftStartedAt}`
+                    : "---"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );

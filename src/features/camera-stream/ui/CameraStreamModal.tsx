@@ -32,16 +32,27 @@ export function CameraStreamModal({
         <div className={styles.header}>
           <span>
             {title}
-            {status === "connecting" && " · Подключение..."}
-            {status === "streaming" && " · LIVE"}
-            {status === "error" && " · Ошибка"}
+            {status === "connecting" && (
+              <span className={styles.status}> · Подключение...</span>
+            )}
+            {status === "streaming" && (
+              <span className={`${styles.status} ${styles.statusLive}`}> · LIVE</span>
+            )}
+            {status === "error" && (
+              <span className={`${styles.status} ${styles.statusError}`}> · Ошибка</span>
+            )}
           </span>
 
-          <button type="button" className={styles.closeBtn} onClick={onClose}>
-            Закрыть
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label="Закрыть окно"
+            title="Закрыть"
+          >
+            X
           </button>
         </div>
-        {/* остальное без изменений */}
 
         {error && <div className={styles.error}>{error}</div>}
 

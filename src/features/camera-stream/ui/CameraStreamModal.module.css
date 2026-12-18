@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background-color: rgba(0, 0, 0, 0.65);
+  background-color: rgba(15, 14, 13, 0.78);
 }
 
 .modal {
@@ -14,10 +14,13 @@
   gap: 12px;
   max-width: 720px;
   width: 100%;
-  padding: 16px;
-  border-radius: var(--radius-md);
-  background-color: #2c2c2f;
-  color: #f8fafc;
+  padding: 14px;
+  border: 1px solid #383531;
+  border-radius: 0;
+  background-color: #242220;
+  color: #e6e2da;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-sans);
 }
 
 .header {
@@ -25,36 +28,63 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #32302d;
+  font-size: 14px;
   font-weight: 600;
+  color: #ece8e0;
+}
+
+.status {
+  font-size: 12px;
+  font-weight: 500;
+  color: #9e988e;
+}
+
+.statusLive {
+  color: #e85822;
+}
+
+.statusError {
+  color: #d9776c;
 }
 
 .closeBtn {
-  min-height: 38px;
-  padding: 6px 14px;
-  border: none;
-  border-radius: var(--radius-md);
-  background-color: #38383b;
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #383531;
+  border-radius: 0;
+  background-color: transparent;
+  color: #b5afa5;
+  font-size: 16px;
+  line-height: 1;
   cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .closeBtn:hover {
-  background-color: #46464a;
+  background-color: #32302d;
+  border-color: #4a4640;
+  color: #f3efe9;
 }
 
 .closeBtn:active {
-  transform: scale(0.98);
+  background-color: #e24b12;
+  border-color: #e24b12;
+  color: #ffffff;
 }
 
 .error {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background-color: rgba(239, 68, 68, 0.16);
-  color: #fca5a5;
-  font-size: 13px;
+  padding: 9px 12px;
+  border: 1px solid #6b3630;
+  border-radius: 0;
+  background-color: #33211f;
+  color: #e89990;
+  font-size: 12.5px;
 }
 
 .canvas {

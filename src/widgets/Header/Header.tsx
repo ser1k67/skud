@@ -1,41 +1,100 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./Header.module.css";
 import {
   CameraStreamModal,
-  createMockPixelSocket,
   useCameraStream,
+  AddEmployeeModal,
 } from "../../features/camera-stream";
 
 type ShiftAction = "open" | "close" | null;
+type OpenMenu = "shift" | "employees" | null;
 
 const CAMERA_WIDTH = 640;
 const CAMERA_HEIGHT = 480;
 
+const WS_BASE_URL =
+  import.meta.env.VITE_WS_SHIFT_URL ?? "ws://127.0.0.1:8080/api/ws/shift";
+
+function buildShiftSocketUrl(action: ShiftAction): string {
+  const url = new URL(WS_BASE_URL);
+  if (action) {
+    url.searchParams.set("action", action);
+  }
+  return url.toString();
+}
+
 export function Header() {
   const [shiftAction, setShiftAction] = useState<ShiftAction>(null);
-  const [employersListModal, setEmployersListModal] = useState(false);
+  const [addEmployeeModal, setAddEmployeeModal] = useState(false);
+  const [importExcelModal, setImportExcelModal] = useState(false);
+  const [editEmployeeModal, setEditEmployeeModal] = useState(false);
+  const [deleteEmployeeModal, setDeleteEmployeeModal] = useState(false);
+  const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+
+  const headerRef = useRef<HTMLElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
+
+  const wsUrl = useMemo(() => buildShiftSocketUrl(shiftAction), [shiftAction]);
 
   const camera = useCameraStream({
-    url: "",
+    url: wsUrl,
     width: CAMERA_WIDTH,
     height: CAMERA_HEIGHT,
-    // Убери createSocket, когда подключишь реальный бэк в url:
-    createSocket: () => createMockPixelSocket(6, CAMERA_HEIGHT),
   });
 
-  const handleOpenShift = () => {
-    setShiftAction("open");
-    camera.start();
+  const clearHoverTimer = () => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
   };
 
-  const handleCloseShift = () => {
-    setShiftAction("close");
-    camera.start();
+  const handleMouseEnter = (menu: OpenMenu) => {
+    clearHoverTimer();
+    hoverTimerRef.current = window.setTimeout(() => {
+      setOpenMenu(menu);
+    }, 100);
+  };
+
+  const handleMouseLeave = () => {
+    clearHoverTimer();
+    hoverTimerRef.current = window.setTimeout(() => {
+      setOpenMenu(null);
+    }, 140);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        clearHoverTimer();
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      clearHoverTimer();
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleShiftClick = (action: Exclude<ShiftAction, null>) => {
+    clearHoverTimer();
+    setOpenMenu(null);
+    setShiftAction(action);
+    window.setTimeout(() => {
+      camera.start();
+    }, 0);
   };
 
   const handleStopCamera = () => {
     camera.stop();
     setShiftAction(null);
+  };
+
+  const handleOpenAddEmployee = () => {
+    clearHoverTimer();
+    setOpenMenu(null);
+    setAddEmployeeModal(true);
   };
 
   const titleByAction =
@@ -47,28 +106,130 @@ export function Header() {
 
   return (
     <>
-      <div className={styles.layout}>
-        <div className={styles.btnlayout}>
-          <div className={styles.openshift} onClick={handleOpenShift}>
-            Начать смену
-          </div>
-          <div className={styles.closeshift} onClick={handleCloseShift}>
-            Закончить смену
-          </div>
+      <header className={styles.layout} ref={headerRef}>
+        {/* Плашка 1: Смена */}
+        <div
+          className={styles.dropdown}
+          onMouseEnter={() => handleMouseEnter("shift")}
+          onMouseLeave={handleMouseLeave}
+        >
+          <button
+            type="button"
+            className={`${styles.tabBtn} ${openMenu === "shift" ? styles.tabBtnOpen : ""}`}
+            aria-expanded={openMenu === "shift"}
+            onClick={() => {
+              clearHoverTimer();
+              setOpenMenu((prev) => (prev === "shift" ? null : "shift"));
+            }}
+          >
+            <span>Смена</span>
+            <span className={styles.chevron}>▾</span>
+          </button>
+
+          {openMenu === "shift" && (
+            <div className={styles.menu} role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                className={`${styles.menuItem} ${styles.menuItemAccent}`}
+                onClick={() => handleShiftClick("open")}
+              >
+                Начать смену
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.menuItem}
+                onClick={() => handleShiftClick("close")}
+              >
+                Закончить смену
+              </button>
+              <div className={styles.menuSep} />
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.menuItem}
+                onClick={() => {
+                  clearHoverTimer();
+                  setOpenMenu(null);
+                }}
+              >
+                История смен
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className={styles.btnlayout}>
-          <div className={styles.employersListBtn} onClick={() => {}}>
-            История смен
-          </div>
-          <div
-            className={styles.employersListBtn}
-            onClick={() => setEmployersListModal(true)}
+        {/* Плашка 2: Сотрудники */}
+        <div
+          className={styles.dropdown}
+          onMouseEnter={() => handleMouseEnter("employees")}
+          onMouseLeave={handleMouseLeave}
+        >
+          <button
+            type="button"
+            className={`${styles.tabBtn} ${openMenu === "employees" ? styles.tabBtnOpen : ""}`}
+            aria-expanded={openMenu === "employees"}
+            onClick={() => {
+              clearHoverTimer();
+              setOpenMenu((prev) => (prev === "employees" ? null : "employees"));
+            }}
           >
-            Сотрудники
-          </div>
+            <span>Сотрудники</span>
+            <span className={styles.chevron}>▾</span>
+          </button>
+
+          {openMenu === "employees" && (
+            <div className={styles.menu} role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                className={`${styles.menuItem} ${styles.menuItemAccent}`}
+                onClick={handleOpenAddEmployee}
+              >
+                Добавить
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.menuItem}
+                onClick={() => {
+                  clearHoverTimer();
+                  setOpenMenu(null);
+                  setImportExcelModal(true);
+                }}
+              >
+                Загрузить из Excel
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className={styles.menuItem}
+                onClick={() => {
+                  clearHoverTimer();
+                  setOpenMenu(null);
+                  setEditEmployeeModal(true);
+                }}
+              >
+                Редактировать
+              </button>
+              <div className={styles.menuSep} />
+              <button
+                type="button"
+                role="menuitem"
+                className={`${styles.menuItem} ${styles.menuItemDanger}`}
+                onClick={() => {
+                  clearHoverTimer();
+                  setOpenMenu(null);
+                  setDeleteEmployeeModal(true);
+                }}
+              >
+                Удалить
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      </header>
 
       <CameraStreamModal
         isOpen={camera.isModalOpen}
@@ -79,6 +240,11 @@ export function Header() {
         canvasRef={camera.canvasRef}
         title={titleByAction}
         onClose={handleStopCamera}
+      />
+
+      <AddEmployeeModal
+        isOpen={addEmployeeModal}
+        onClose={() => setAddEmployeeModal(false)}
       />
     </>
   );
