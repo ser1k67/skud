@@ -144,3 +144,43 @@
   color: #b5afa5;
   white-space: nowrap;
 }
+
+.refreshBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background-color: #292724;
+  color: #dcd6cc;
+  border: 1px solid #383531;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.refreshBtn:hover:not(:disabled) {
+  background-color: #322f2b;
+  border-color: #4a4640;
+  color: #efeae2;
+}
+
+.refreshBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.refreshIcon {
+  display: block;
+}
+
+.spinning {
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

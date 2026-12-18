@@ -5,7 +5,14 @@ import styles from "./EmployersTable.module.css";
 
 export function EmployersTable() {
   const toast = useToast();
-  const { data, isLoading, isError, errorUpdatedAt } = useEmployersGet();
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isError,
+    errorUpdatedAt,
+    refetch,
+  } = useEmployersGet();
   const lastErrorAtRef = useRef<number>(0);
 
   useEffect(() => {
@@ -34,6 +41,29 @@ export function EmployersTable() {
         <h2 className={styles.title}>
           На смене: {activeCount} из {employees.length}
         </h2>
+        <button
+          type="button"
+          className={styles.refreshBtn}
+          onClick={() => refetch()}
+          disabled={isFetching}
+          aria-label="Обновить список сотрудников"
+          title="Обновить"
+        >
+          <svg
+            className={`${styles.refreshIcon} ${isFetching ? styles.spinning : ""}`}
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        </button>
       </div>
 
       <div className={styles.tableWrap}>
