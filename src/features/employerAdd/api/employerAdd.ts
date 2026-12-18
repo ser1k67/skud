@@ -21,7 +21,7 @@ export function useEmployerAdd() {
         formData.append("img", dto.PhotoBytes);
       }
 
-      const { data } = await api.post("/employers", formData);
+      const { data } = await api.post("/employee/add", formData);
       return data;
     },
     onSuccess: () => {
