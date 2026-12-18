@@ -29,21 +29,20 @@ export function DeleteEmployeeModal({
   const [showPassword, setShowPassword] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
-  const employersQuery = useEmployersGet();
+  const employersQuery = useEmployersGet({ enabled: isOpen });
   const deleteMutation = useEmployerDelete();
 
   const employers: EmployerItem[] = useMemo(() => {
-    const raw = employersQuery.data as unknown;
-    if (Array.isArray(raw)) return raw;
-    if (
-      raw &&
-      typeof raw === "object" &&
-      "items" in raw &&
-      Array.isArray((raw as { items: unknown }).items)
-    ) {
-      return (raw as { items: EmployerItem[] }).items;
-    }
-    return [];
+    const list = Array.isArray(employersQuery.data?.employees)
+      ? employersQuery.data.employees
+      : [];
+
+    return list.map((emp) => ({
+      id: emp.id,
+      FirstName: emp.first_name,
+      LastName: emp.last_name,
+      StaffRole: emp.staff_role,
+    }));
   }, [employersQuery.data]);
 
   const employerOptions: SearchableOption[] = useMemo(
