@@ -8,7 +8,7 @@ export function useEmployersGet() {
   const toast = useToast()
   const query = useQuery<EmployerDTO>({
     queryKey: ["employers"],
-    queryFn: async () => (await api.get<EmployerDTO>("/helo")).data,
+    queryFn: async () => (await api.get<EmployerDTO>("/table/employees")).data,
   })
   useEffect(() => {
     console.log("isError:", query.isError);
