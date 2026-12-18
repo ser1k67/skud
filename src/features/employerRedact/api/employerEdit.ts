@@ -20,7 +20,7 @@ export function useEmployerEdit() {
         formData.append("photo", dto.PhotoBytes, dto.PhotoBytes.name);
       }
 
-      const { data } = await api.put(`/employee/edit/${dto.id}`, formData);
+      const { data } = await api.put(`/auth/employee/edit/${dto.id}`, formData);
       return data;
     },
     onSuccess: () => {

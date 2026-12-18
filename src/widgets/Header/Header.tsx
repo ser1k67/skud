@@ -7,6 +7,7 @@ import {
 import { AddEmployeeModal } from "../../features/employerAdd/ui/AddEmployeeModal";
 import { EditEmployeeModal } from "../../features/employerRedact/ui/EditEmployeeModal";
 import { DeleteEmployeeModal } from "../../features/employerDelete/ui/DeleteEmployeeModal";
+import { ImportEmployeesModal } from "../../features/employeesImport/ui/ImportEmployeesModal";
 
 type ShiftAction = "open" | "close" | null;
 type OpenMenu = "shift" | "employees" | null;
@@ -97,6 +98,12 @@ export function Header() {
     clearHoverTimer();
     setOpenMenu(null);
     setAddEmployeeModal(true);
+  };
+
+  const handleOpenImportExcel = () => {
+    clearHoverTimer();
+    setOpenMenu(null);
+    setImportExcelModal(true);
   };
 
   const handleOpenEditEmployee = () => {
@@ -207,11 +214,7 @@ export function Header() {
                 type="button"
                 role="menuitem"
                 className={styles.menuItem}
-                onClick={() => {
-                  clearHoverTimer();
-                  setOpenMenu(null);
-                  setImportExcelModal(true);
-                }}
+                onClick={handleOpenImportExcel}
               >
                 Загрузить из Excel
               </button>
@@ -251,6 +254,11 @@ export function Header() {
       <AddEmployeeModal
         isOpen={addEmployeeModal}
         onClose={() => setAddEmployeeModal(false)}
+      />
+
+      <ImportEmployeesModal
+        isOpen={importExcelModal}
+        onClose={() => setImportExcelModal(false)}
       />
 
       <EditEmployeeModal
