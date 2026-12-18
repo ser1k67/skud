@@ -1,51 +1,17 @@
+import { useEmployersGet } from "../api/Employers";
 import styles from "./EmployersTable.module.css";
 
-export interface ShiftEmployee {
-  id: string;
-  firstName: string;
-  lastName: string;
-  staffRole: string;
-  isShiftOpen: boolean;
-  shiftStartedAt?: string;
-  photoUrl?: string;
-}
+export function EmployersTable() {
+  const { data, isLoading } = useEmployersGet();
+  const employees = data?.employers ?? [];
 
-interface EmployersTableProps {
-  employees?: ShiftEmployee[];
-}
+  if (isLoading) {
+    return <div>Загрузка сотрудников...</div>;
+  }
 
-const MOCK_EMPLOYEES: ShiftEmployee[] = [
-  {
-    id: "1",
-    firstName: "Алексей",
-    lastName: "Смирнов",
-    staffRole: "Оператор",
-    isShiftOpen: true,
-    shiftStartedAt: "08:30",
-  },
-  {
-    id: "2",
-    firstName: "Мария",
-    lastName: "Ким",
-    staffRole: "Старший смены",
-    isShiftOpen: false,
-  },
-  {
-    id: "3",
-    firstName: "Даниил",
-    lastName: "Волков",
-    staffRole: "Оператор",
-    isShiftOpen: true,
-    shiftStartedAt: "09:00",
-  },
-];
-
-export function EmployersTable({ employees = MOCK_EMPLOYEES }: EmployersTableProps) {
   const activeCount = employees.filter((e) => e.isShiftOpen).length;
 
-  const sortedEmployees = [...employees].sort(
-    (a, b) => Number(b.isShiftOpen) - Number(a.isShiftOpen)
-  );
+  const sortedEmployees = [...employees].sort((a, b) => Number(b.isShiftOpen) - Number(a.isShiftOpen));
 
   return (
     <section className={styles.board}>
@@ -70,7 +36,11 @@ export function EmployersTable({ employees = MOCK_EMPLOYEES }: EmployersTablePro
               <tr key={emp.id} className={styles.row}>
                 <td>
                   <div className={styles.personCell}>
-                    {emp.photoUrl ? (
+                    <span className={styles.avatarFallback}>
+                      {emp.firstName[0]}
+                      {emp.lastName[0]}
+                    </span>
+                    {/* {emp.photoUrl ? (
                       <img
                         src={emp.photoUrl}
                         alt={`${emp.firstName} ${emp.lastName}`}
@@ -81,7 +51,7 @@ export function EmployersTable({ employees = MOCK_EMPLOYEES }: EmployersTablePro
                         {emp.firstName[0]}
                         {emp.lastName[0]}
                       </span>
-                    )}
+                    )} */}
                     <span className={styles.name}>
                       {emp.firstName} {emp.lastName}
                     </span>
