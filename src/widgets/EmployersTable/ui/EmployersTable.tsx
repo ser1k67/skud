@@ -95,7 +95,7 @@ export function EmployersTable() {
                 <td className={styles.roleCell}>{emp.staff_role}</td>
 
                 <td>
-                  {emp.is_active ? (
+                  {emp.on_shift ? (
                     <span className={styles.statusOpen}>Открыта</span>
                   ) : (
                     <span className={styles.statusClosed}>Не начата</span>
@@ -103,8 +103,8 @@ export function EmployersTable() {
                 </td>
 
                 <td className={styles.timeCell}>
-                  {emp.is_active && emp.created_at
-                    ? `с ${formatShiftTime(emp.created_at)}`
+                  {emp.on_shift && emp.shift_started_at
+                    ? `с ${formatShiftTime(emp.shift_started_at)}`
                     : "---"}
                 </td>
               </tr>
