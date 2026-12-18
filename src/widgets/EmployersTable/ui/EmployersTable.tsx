@@ -22,10 +22,10 @@ export function EmployersTable() {
     return <div>Загрузка сотрудников...</div>;
   }
 
-  const activeCount = employees.filter((e) => e.isShiftOpen).length;
+  const activeCount = employees.filter((e) => e.is_active).length;
 
   const sortedEmployees = [...employees].sort(
-    (a, b) => Number(b.isShiftOpen) - Number(a.isShiftOpen)
+    (a, b) => Number(b.is_active) - Number(a.is_active)
   );
 
   return (
@@ -52,19 +52,19 @@ export function EmployersTable() {
                 <td>
                   <div className={styles.personCell}>
                     <span className={styles.avatarFallback}>
-                      {emp.firstName?.[0] ?? ""}
-                      {emp.lastName?.[0] ?? ""}
+                      {emp.first_name?.[0] ?? ""}
+                      {emp.last_name?.[0] ?? ""}
                     </span>
                     <span className={styles.name}>
-                      {emp.firstName} {emp.lastName}
+                      {emp.first_name} {emp.last_name}
                     </span>
                   </div>
                 </td>
 
-                <td className={styles.roleCell}>{emp.staffRole}</td>
+                <td className={styles.roleCell}>{emp.staff_role}</td>
 
                 <td>
-                  {emp.isShiftOpen ? (
+                  {emp.is_active ? (
                     <span className={styles.statusOpen}>Открыта</span>
                   ) : (
                     <span className={styles.statusClosed}>Не начата</span>
@@ -72,8 +72,8 @@ export function EmployersTable() {
                 </td>
 
                 <td className={styles.timeCell}>
-                  {emp.isShiftOpen && emp.shiftStartedAt
-                    ? `с ${emp.shiftStartedAt}`
+                  {emp.is_active && emp.created_at
+                    ? `с ${emp.created_at}`
                     : "---"}
                 </td>
               </tr>

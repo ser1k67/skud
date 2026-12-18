@@ -1,12 +1,12 @@
 export type Employer = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  staffRole: string;
-  isShiftOpen: boolean;
-  shiftStartedAt?: string;
-}
+  id: number;
+  first_name: string;
+  last_name: string;
+  staff_role: string;
+  is_active: boolean;
+  created_at: string;
+};
 
 export type EmployerDTO = {
-  employers: Employer[]
-}
+  employers: Employer[];
+};
