@@ -6,6 +6,7 @@ import {
 } from "../../features/camera-stream";
 import { AddEmployeeModal } from "../../features/employerAdd/ui/AddEmployeeModal";
 import { EditEmployeeModal } from "../../features/employerRedact/ui/EditEmployeeModal";
+import { DeleteEmployeeModal } from "../../features/employerDelete/ui/DeleteEmployeeModal";
 
 type ShiftAction = "open" | "close" | null;
 type OpenMenu = "shift" | "employees" | null;
@@ -102,6 +103,12 @@ export function Header() {
     clearHoverTimer();
     setOpenMenu(null);
     setEditEmployeeModal(true);
+  };
+
+  const handleOpenDeleteEmployee = () => {
+    clearHoverTimer();
+    setOpenMenu(null);
+    setDeleteEmployeeModal(true);
   };
 
   const titleByAction =
@@ -221,11 +228,7 @@ export function Header() {
                 type="button"
                 role="menuitem"
                 className={`${styles.menuItem} ${styles.menuItemDanger}`}
-                onClick={() => {
-                  clearHoverTimer();
-                  setOpenMenu(null);
-                  setDeleteEmployeeModal(true);
-                }}
+                onClick={handleOpenDeleteEmployee}
               >
                 Удалить
               </button>
@@ -253,6 +256,11 @@ export function Header() {
       <EditEmployeeModal
         isOpen={editEmployeeModal}
         onClose={() => setEditEmployeeModal(false)}
+      />
+
+      <DeleteEmployeeModal
+        isOpen={deleteEmployeeModal}
+        onClose={() => setDeleteEmployeeModal(false)}
       />
     </>
   );

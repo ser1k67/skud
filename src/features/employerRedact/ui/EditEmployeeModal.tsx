@@ -6,6 +6,7 @@ import { EmployerEditDto, EmployerItem } from "../model/typing";
 import { employerEditSchema } from "../model/schemes";
 import { useEmployerEdit } from "../api/employerEdit";
 import { useEmployersGet } from "../../../widgets/EmployersTable/api/Employers";
+import { SearchableOption, SearchableSelect } from "../../../shared/SearchableSelect/SearchableSelect";
 
 interface EditEmployeeModalProps {
   isOpen: boolean;
@@ -40,13 +41,30 @@ export function EditEmployeeModal({
   const employers: EmployerItem[] = useMemo(() => {
     const raw = employersQuery.data as unknown;
     if (Array.isArray(raw)) return raw;
-    if (raw && typeof raw === "object" && "items" in raw && Array.isArray((raw as { items: unknown }).items)) {
+    if (
+      raw &&
+      typeof raw === "object" &&
+      "items" in raw &&
+      Array.isArray((raw as { items: unknown }).items)
+    ) {
       return (raw as { items: EmployerItem[] }).items;
     }
     return [];
   }, [employersQuery.data]);
 
-  const resolver = zodResolver(employerEditSchema) as unknown as Resolver<EmployerEditDto>;
+  const employerOptions: SearchableOption[] = useMemo(
+    () =>
+      employers.map((emp) => ({
+        value: emp.id,
+        label: `${emp.LastName} ${emp.FirstName}`,
+        meta: emp.StaffRole,
+      })),
+    [employers]
+  );
+
+  const resolver = zodResolver(
+    employerEditSchema
+  ) as unknown as Resolver<EmployerEditDto>;
 
   const {
     register,
@@ -64,7 +82,8 @@ export function EditEmployeeModal({
   const photoFile = watch("PhotoBytes");
 
   const selectedEmployee = useMemo(
-    () => employers.find((emp) => String(emp.id) === String(selectedId)) ?? null,
+    () =>
+      employers.find((emp) => String(emp.id) === String(selectedId)) ?? null,
     [employers, selectedId]
   );
 
@@ -125,8 +144,8 @@ export function EditEmployeeModal({
     onClose();
   };
 
-  const handleSelectEmployee = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const emp = employers.find((item) => String(item.id) === e.target.value);
+  const handleSelectEmployeeById = (val: string | number) => {
+    const emp = employers.find((item) => String(item.id) === String(val));
     if (!emp) return;
     if (fileInputRef.current) fileInputRef.current.value = "";
     reset({
@@ -193,19 +212,15 @@ export function EditEmployeeModal({
                 <label className={styles.label} htmlFor="edit-emp-select">
                   Сотрудник
                 </label>
-                <select
+                <SearchableSelect
                   id="edit-emp-select"
-                  className={styles.input}
-                  value={String(selectedId ?? "")}
-                  onChange={handleSelectEmployee}
+                  options={employerOptions}
+                  value={selectedId}
+                  onChange={handleSelectEmployeeById}
+                  placeholder="Поиск по ФИО или должности..."
+                  emptyText="Сотрудники не найдены"
                   disabled={isSubmitting || employersQuery.isLoading}
-                >
-                  {employers.map((emp) => (
-                    <option key={emp.id} value={String(emp.id)}>
-                      {emp.LastName} {emp.FirstName}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div className={styles.field}>
